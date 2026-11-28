@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="input_FAI_MARK" text="Forestry AI: mark / unmark tree" />
+        <text name="input_FAI_PILE" text="Forestry AI: set log pile spot" />
+        <text name="input_FAI_TOGGLE" text="Forestry AI: start / stop crew" />
+        <text name="input_FAI_LENGTH" text="Forestry AI: change log length" />
+        <text name="input_FAI_UNPILE" text="Forestry AI: remove nearest pile" />
+        <text name="input_FAI_AREA" text="Forestry AI: mark all trees in radius" />
+        <text name="input_FAI_UNAREA" text="Forestry AI: unmark trees in radius" />
+        <text name="input_FAI_CLEAR" text="Forestry AI: unmark all trees" />
+        <text name="input_FAI_RADIUS" text="Forestry AI: area radius" />
+        <text name="input_FAI_DIAMETER" text="Forestry AI: min trunk thickness" />
+        <text name="input_FAI_SPECIES" text="Forestry AI: species filter" />
+        <text name="input_FAI_CREW" text="Forestry AI: crew size" />
+        <text name="input_FAI_SPEED" text="Forestry AI: animation speed" />
+        <text name="input_FAI_STUMP" text="Forestry AI: remove marked stumps" />
+        <text name="input_FAI_STUMPS" text="Forestry AI: mark all stumps in radius" />
+    </texts>
+</l10n>

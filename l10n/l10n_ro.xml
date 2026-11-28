@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="input_FAI_MARK" text="Forestry AI: marcheaza / demarcheaza copac" />
+        <text name="input_FAI_PILE" text="Forestry AI: seteaza locul gramezii" />
+        <text name="input_FAI_TOGGLE" text="Forestry AI: porneste / opreste echipa" />
+        <text name="input_FAI_LENGTH" text="Forestry AI: schimba lungimea bustenilor" />
+        <text name="input_FAI_UNPILE" text="Forestry AI: sterge gramada apropiata" />
+        <text name="input_FAI_AREA" text="Forestry AI: marcheaza copacii din raza" />
+        <text name="input_FAI_UNAREA" text="Forestry AI: demarcheaza copacii din raza" />
+        <text name="input_FAI_CLEAR" text="Forestry AI: demarcheaza toti copacii" />
+        <text name="input_FAI_RADIUS" text="Forestry AI: raza zonei" />
+        <text name="input_FAI_DIAMETER" text="Forestry AI: grosime minima trunchi" />
+        <text name="input_FAI_SPECIES" text="Forestry AI: filtru specie" />
+        <text name="input_FAI_CREW" text="Forestry AI: numar muncitori" />
+        <text name="input_FAI_SPEED" text="Forestry AI: viteza animatiei" />
+        <text name="input_FAI_STUMP" text="Forestry AI: sterge cioatele marcate" />
+        <text name="input_FAI_STUMPS" text="Forestry AI: marcheaza toate cioatele din raza" />
+    </texts>
+</l10n>

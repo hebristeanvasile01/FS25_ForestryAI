@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<sounds>
+    <chainsaw file="$data/handTools/husqvarna/xp550/sounds/treeDelimbLoop1.ogg" volumeScale="1.6"/>
+    <engine template="engineSmall" file="$data/handTools/husqvarna/xp550/sounds/xp550.gls" volumeScale="1.0"/>
+</sounds>

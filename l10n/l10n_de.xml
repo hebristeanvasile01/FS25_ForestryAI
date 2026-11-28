@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="input_FAI_MARK" text="Forst KI: Baum markieren / Markierung entfernen" />
+        <text name="input_FAI_PILE" text="Forst KI: Polterplatz festlegen" />
+        <text name="input_FAI_TOGGLE" text="Forst KI: Team starten / stoppen" />
+        <text name="input_FAI_LENGTH" text="Forst KI: Stammlaenge wechseln" />
+        <text name="input_FAI_UNPILE" text="Forst KI: naechsten Polterplatz entfernen" />
+        <text name="input_FAI_AREA" text="Forestry AI: alle Baeume im Radius markieren" />
+        <text name="input_FAI_UNAREA" text="Forestry AI: Baeume im Radius entmarkieren" />
+        <text name="input_FAI_CLEAR" text="Forestry AI: alle Baeume entmarkieren" />
+        <text name="input_FAI_RADIUS" text="Forestry AI: Radius" />
+        <text name="input_FAI_DIAMETER" text="Forestry AI: Mindestdicke" />
+        <text name="input_FAI_SPECIES" text="Forestry AI: Baumart-Filter" />
+        <text name="input_FAI_CREW" text="Forestry AI: Crewgroesse" />
+        <text name="input_FAI_SPEED" text="Forestry AI: Animationsgeschwindigkeit" />
+        <text name="input_FAI_STUMP" text="Forestry AI: markierte Baumstuempfe entfernen" />
+        <text name="input_FAI_STUMPS" text="Forestry AI: alle Baumstuempfe im Radius markieren" />
+    </texts>
+</l10n>

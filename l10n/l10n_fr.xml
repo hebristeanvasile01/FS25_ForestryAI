@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="input_FAI_MARK" text="IA Forestiere: marquer / demarquer l'arbre" />
+        <text name="input_FAI_PILE" text="IA Forestiere: definir le tas de grumes" />
+        <text name="input_FAI_TOGGLE" text="IA Forestiere: demarrer / arreter l'equipe" />
+        <text name="input_FAI_LENGTH" text="IA Forestiere: changer la longueur des grumes" />
+        <text name="input_FAI_UNPILE" text="IA Forestiere: supprimer le tas le plus proche" />
+        <text name="input_FAI_AREA" text="Forestry AI: marquer les arbres du rayon" />
+        <text name="input_FAI_UNAREA" text="Forestry AI: demarquer les arbres du rayon" />
+        <text name="input_FAI_CLEAR" text="Forestry AI: demarquer tous les arbres" />
+        <text name="input_FAI_RADIUS" text="Forestry AI: rayon de zone" />
+        <text name="input_FAI_DIAMETER" text="Forestry AI: epaisseur minimale" />
+        <text name="input_FAI_SPECIES" text="Forestry AI: filtre d espece" />
+        <text name="input_FAI_CREW" text="Forestry AI: taille de l equipe" />
+        <text name="input_FAI_SPEED" text="Forestry AI: vitesse d animation" />
+        <text name="input_FAI_STUMP" text="Forestry AI: retirer les souches marquees" />
+        <text name="input_FAI_STUMPS" text="Forestry AI: marquer toutes les souches du rayon" />
+    </texts>
+</l10n>

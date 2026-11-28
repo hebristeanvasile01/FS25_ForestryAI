@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<modDesc descVersion="116">
+    <author>FS Modding</author>
+    <version>0.1.0.0</version>
+    <title>
+        <en>Forestry AI</en>
+        <de>Forst KI</de>
+        <fr>IA Forestiere</fr>
+        <ro>AI Silvicultura</ro>
+    </title>
+    <description>
+        <en><![CDATA[
+An AI lumberjack crew for Farming Simulator 25.
+Mark trees with the spray can (or Alt+T), set a pile spot and the crew fells the marked trees, cuts the logs to the length you choose and stacks them in a pile at the place you set.
+
+Keys (can be changed in the game controls settings):
+Spray can  every tree you spray is marked for the crew
+Alt+T  mark / unmark the tree you look at (without spray can)
+Alt+O  set the pile spot for the selected log length (one pile per length, up to 4)
+Alt+U  remove the pile nearest to you
+Alt+K  start the crew (works in batches of 4 trees) / stop
+Alt+L  cycle the log length (3, 4, 5, 6, 8, 10 m)
+
+Alt+M  mark all trees around you within the radius (uses the filters)
+Alt+V  unmark the trees within the radius around you
+Alt+N  unmark all trees
+Alt+R  area radius (15, 30, 50, 80 m)
+Alt+F  minimum trunk thickness filter (off, 20, 30, 40, 50 cm)
+Alt+E  species filter (all or one species)
+Alt+C  crew size (1 to 8 workers)
+Alt+S  animation speed (x1, x1.5, x2, x3)
+Ctrl+Alt+Z  mark all stumps within the radius around you (only on your land)
+Ctrl+Alt+K  remove the marked stumps
+
+A report with the totals is shown when the work is finished. Optional fee per felled tree: console faiFee <amount>.
+
+Console: faiLength <meters>, faiMark, faiPile, faiStart, faiStop, faiClear, faiStatus, faiFlip, faiArea, faiUnarea, faiFee, faiSetting, faiStump, faiStumps]]></en>
+        <ro><![CDATA[
+O echipa de taietori AI pentru Farming Simulator 25.
+Marchezi copacii cu sprayul (sau Alt+T), setezi locul gramezii, iar echipa doboara copacii marcati, taie bustenii la lungimea aleasa si ii aseaza in gramada in locul setat.
+
+Taste (se pot schimba din setarile de comenzi):
+Spray  fiecare copac marcat cu sprayul este preluat de echipa
+Alt+T  marcheaza / demarcheaza copacul spre care te uiti (fara spray)
+Alt+O  seteaza gramada pentru lungimea aleasa (cate o gramada pe lungime, maxim 4)
+Alt+U  sterge gramada cea mai apropiata de tine
+Alt+K  porneste echipa (taie cate 4 copaci deodata, pe serii) / opreste
+Alt+L  schimba lungimea bustenilor (3, 4, 5, 6, 8, 10 m)
+
+Alt+M  marcheaza toti copacii din jurul tau in raza aleasa (tine cont de filtre)
+Alt+V  demarcheaza copacii din raza din jurul tau
+Alt+N  demarcheaza toti copacii
+Alt+R  raza zonei (15, 30, 50, 80 m)
+Alt+F  filtru grosime minima trunchi (oprit, 20, 30, 40, 50 cm)
+Alt+E  filtru specie (toate sau o singura specie)
+Alt+C  numar de muncitori (1 pana la 8)
+Alt+S  viteza animatiei (x1, x1.5, x2, x3)
+Ctrl+Alt+Z  marcheaza toate cioatele din raza din jurul tau (doar pe terenul tau)
+Ctrl+Alt+K  sterge cioatele marcate
+
+La final apare un raport cu totalurile. Taxa optionala pe copac taiat: consola faiFee <suma>.
+
+Consola: faiLength <metri>, faiMark, faiPile, faiStart, faiStop, faiClear, faiStatus, faiFlip, faiArea, faiUnarea, faiFee, faiSetting, faiStump, faiStumps]]></ro>
+    </description>
+    <iconFilename>icon.dds</iconFilename>
+    <multiplayer supported="true" />
+    <l10n filenamePrefix="l10n/l10n" />
+    <actions>
+        <action name="FAI_MARK" />
+        <action name="FAI_PILE" />
+        <action name="FAI_UNPILE" />
+        <action name="FAI_TOGGLE" />
+        <action name="FAI_LENGTH" />
+        <action name="FAI_AREA" />
+        <action name="FAI_UNAREA" />
+        <action name="FAI_CLEAR" />
+        <action name="FAI_RADIUS" />
+        <action name="FAI_DIAMETER" />
+        <action name="FAI_SPECIES" />
+        <action name="FAI_CREW" />
+        <action name="FAI_SPEED" />
+        <action name="FAI_STUMP" />
+        <action name="FAI_STUMPS" />
+    </actions>
+    <inputBinding>
+        <actionBinding action="FAI_MARK">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_t" />
+        </actionBinding>
+        <actionBinding action="FAI_PILE">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_o" />
+        </actionBinding>
+        <actionBinding action="FAI_UNPILE">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_u" />
+        </actionBinding>
+        <actionBinding action="FAI_TOGGLE">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_k" />
+        </actionBinding>
+        <actionBinding action="FAI_LENGTH">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_l" />
+        </actionBinding>
+        <actionBinding action="FAI_AREA">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_m" />
+        </actionBinding>
+        <actionBinding action="FAI_UNAREA">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_v" />
+        </actionBinding>
+        <actionBinding action="FAI_CLEAR">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_n" />
+        </actionBinding>
+        <actionBinding action="FAI_RADIUS">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_r" />
+        </actionBinding>
+        <actionBinding action="FAI_DIAMETER">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_f" />
+        </actionBinding>
+        <actionBinding action="FAI_SPECIES">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_e" />
+        </actionBinding>
+        <actionBinding action="FAI_CREW">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_c" />
+        </actionBinding>
+        <actionBinding action="FAI_SPEED">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_s" />
+        </actionBinding>
+        <actionBinding action="FAI_STUMP">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_lalt KEY_k" />
+        </actionBinding>
+        <actionBinding action="FAI_STUMPS">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_lalt KEY_z" />
+        </actionBinding>
+    </inputBinding>
+    <extraSourceFiles>
+        <sourceFile filename="scripts/ForestryAI.lua" />
+    </extraSourceFiles>
+</modDesc>
