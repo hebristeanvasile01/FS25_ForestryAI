@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>FS Modding</author>
-    <version>0.1.0.0</version>
+    <version>1.2.0.0</version>
     <title>
         <en>Forestry AI</en>
         <de>Forst KI</de>
@@ -11,6 +11,7 @@
     <description>
         <en><![CDATA[
 An AI lumberjack crew for Farming Simulator 25.
+Alt+J  open / close the Forestry AI window (Control tab with buttons, Settings tab with all options; aim first, then click). A HUD card shows status, progress, marked trees, piles, log length and crew size (HUD display and position can be changed in the Settings tab)
 Mark trees with the spray can (or Alt+T), set a pile spot and the crew fells the marked trees, cuts the logs to the length you choose and stacks them in a pile at the place you set.
 
 Keys (can be changed in the game controls settings):
@@ -21,6 +22,7 @@ Alt+U  remove the pile nearest to you
 Alt+K  start the crew (works in batches of 4 trees) / stop
 Alt+L  cycle the log length (3, 4, 5, 6, 8, 10 m)
 
+Ctrl+M  mark all trees on the farmland you are standing on
 Alt+M  mark all trees around you within the radius (uses the filters)
 Alt+V  unmark the trees within the radius around you
 Alt+N  unmark all trees
@@ -37,6 +39,7 @@ A report with the totals is shown when the work is finished. Optional fee per fe
 Console: faiLength <meters>, faiMark, faiPile, faiStart, faiStop, faiClear, faiStatus, faiFlip, faiArea, faiUnarea, faiFee, faiSetting, faiStump, faiStumps]]></en>
         <ro><![CDATA[
 O echipa de taietori AI pentru Farming Simulator 25.
+Alt+J  deschide / inchide fereastra Forestry AI (tab Control cu butoane, tab Setari cu toate optiunile; tinteste intai, apoi click). Un card HUD arata starea, progresul, copacii marcati, gramezile, lungimea bustenilor si numarul de muncitori (afisarea si pozitia HUD se schimba din tabul Setari)
 Marchezi copacii cu sprayul (sau Alt+T), setezi locul gramezii, iar echipa doboara copacii marcati, taie bustenii la lungimea aleasa si ii aseaza in gramada in locul setat.
 
 Taste (se pot schimba din setarile de comenzi):
@@ -47,6 +50,7 @@ Alt+U  sterge gramada cea mai apropiata de tine
 Alt+K  porneste echipa (taie cate 4 copaci deodata, pe serii) / opreste
 Alt+L  schimba lungimea bustenilor (3, 4, 5, 6, 8, 10 m)
 
+Ctrl+M  marcheaza toti copacii de pe terenul pe care te afli
 Alt+M  marcheaza toti copacii din jurul tau in raza aleasa (tine cont de filtre)
 Alt+V  demarcheaza copacii din raza din jurul tau
 Alt+N  demarcheaza toti copacii
@@ -61,8 +65,58 @@ Ctrl+Alt+K  sterge cioatele marcate
 La final apare un raport cu totalurile. Taxa optionala pe copac taiat: consola faiFee <suma>.
 
 Consola: faiLength <metri>, faiMark, faiPile, faiStart, faiStop, faiClear, faiStatus, faiFlip, faiArea, faiUnarea, faiFee, faiSetting, faiStump, faiStumps]]></ro>
+        <de><![CDATA[
+Eine KI-Holzfaellerkolonne fuer Farming Simulator 25.
+Markiere Baeume mit der Spruehdose (oder Alt+T), lege einen Stapelplatz fest, und die Kolonne faellt die markierten Baeume, schneidet die Staemme auf die gewaehlte Laenge und stapelt sie am festgelegten Platz.
+
+Tasten (in den Steuerungseinstellungen aenderbar):
+Spruehdose  jeder bespruehte Baum wird fuer die Kolonne markiert
+Alt+T  Baum markieren / Markierung entfernen (ohne Spruehdose)
+Alt+O  Stapelplatz fuer die gewaehlte Laenge setzen
+Alt+U  naechsten Stapel entfernen
+Alt+K  Kolonne starten / stoppen
+Alt+L  Stammlaenge wechseln (3, 4, 5, 6, 8, 10 m)
+
+Ctrl+M  alle Baeume auf dem Feld markieren, auf dem du stehst
+Alt+M  alle Baeume im Radius markieren (mit Filtern)
+Alt+V  Baeume im Radius entmarkieren
+Alt+N  alle Baeume entmarkieren
+Alt+R  Radius (15, 30, 50, 80 m)
+Alt+F  Filter fuer Mindestdicke (aus, 20, 30, 40, 50 cm)
+Alt+E  Baumartenfilter
+Alt+C  Anzahl Arbeiter (1 bis 8)
+Alt+S  Animationsgeschwindigkeit
+Ctrl+Alt+Z  alle Staemme (Stumpen) im Radius markieren (nur auf eigenem Land)
+Ctrl+Alt+K  markierte Stumpen entfernen
+
+Nach der Arbeit erscheint ein Bericht mit den Summen.]]></de>
+        <fr><![CDATA[
+Une equipe de bucherons IA pour Farming Simulator 25.
+Marquez les arbres avec la bombe (ou Alt+T), definissez l'emplacement des piles, et l'equipe abat les arbres marques, coupe les grumes a la longueur choisie et les empile a l'endroit defini.
+
+Touches (modifiables dans les reglages des commandes):
+Bombe  chaque arbre asperge est marque pour l'equipe
+Alt+T  marquer / demarquer l'arbre vise (sans bombe)
+Alt+O  definir la pile pour la longueur choisie
+Alt+U  supprimer la pile la plus proche
+Alt+K  demarrer / arreter l'equipe
+Alt+L  changer la longueur des grumes (3, 4, 5, 6, 8, 10 m)
+
+Ctrl+M  marquer tous les arbres de la parcelle ou vous vous trouvez
+Alt+M  marquer tous les arbres dans le rayon (avec filtres)
+Alt+V  demarquer les arbres dans le rayon
+Alt+N  demarquer tous les arbres
+Alt+R  rayon (15, 30, 50, 80 m)
+Alt+F  filtre d'epaisseur minimale (off, 20, 30, 40, 50 cm)
+Alt+E  filtre d'espece
+Alt+C  nombre d'ouvriers (1 a 8)
+Alt+S  vitesse d'animation
+Ctrl+Alt+Z  marquer toutes les souches dans le rayon (sur vos terres)
+Ctrl+Alt+K  supprimer les souches marquees
+
+Un rapport avec les totaux s'affiche a la fin du travail.]]></fr>
     </description>
-    <iconFilename>icon.dds</iconFilename>
+    <iconFilename>icon_ForestryAI.dds</iconFilename>
     <multiplayer supported="true" />
     <l10n filenamePrefix="l10n/l10n" />
     <actions>
@@ -81,6 +135,8 @@ Consola: faiLength <metri>, faiMark, faiPile, faiStart, faiStop, faiClear, faiSt
         <action name="FAI_SPEED" />
         <action name="FAI_STUMP" />
         <action name="FAI_STUMPS" />
+        <action name="FAI_FARMLAND" />
+        <action name="FAI_PANEL" />
     </actions>
     <inputBinding>
         <actionBinding action="FAI_MARK">
@@ -128,8 +184,15 @@ Consola: faiLength <metri>, faiMark, faiPile, faiStart, faiStop, faiClear, faiSt
         <actionBinding action="FAI_STUMPS">
             <binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_lalt KEY_z" />
         </actionBinding>
+        <actionBinding action="FAI_FARMLAND">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_m" />
+        </actionBinding>
+        <actionBinding action="FAI_PANEL">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_j" />
+        </actionBinding>
     </inputBinding>
     <extraSourceFiles>
         <sourceFile filename="scripts/ForestryAI.lua" />
+        <sourceFile filename="scripts/ForestryAIPanel.lua" />
     </extraSourceFiles>
 </modDesc>

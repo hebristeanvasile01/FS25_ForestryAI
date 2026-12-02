@@ -9,7 +9,7 @@ ForestryAI.samples = {}
 ForestryAI.sawPlaying = false
 
 ForestryAI.LENGTHS = {3, 4, 5, 6, 8, 10}
-ForestryAI.MAX_MARKS = 200
+ForestryAI.MAX_MARKS = 1000
 ForestryAI.CUT_HEIGHT = 0.4
 ForestryAI.PLANE_SIZE = 3.0
 ForestryAI.WALK_SPEED = 4.5
@@ -33,10 +33,91 @@ ForestryAI.CMD_UNMARKAREA = 9
 ForestryAI.CMD_SETTING = 10
 ForestryAI.CMD_STUMP = 11
 ForestryAI.CMD_STUMPAREA = 12
+ForestryAI.CMD_MARKFARMLAND = 13
 
 ForestryAI.marks = {}
+-- only warnings and errors go to the game log; set DEBUG to true for details
+ForestryAI.DEBUG = false
+function ForestryAI.debugLog(...)
+    if ForestryAI.DEBUG then
+        Logging.info(...)
+    end
+end
+
+-- wood triggers (sawmill, wood selling points) that have seen logs; used to process pile logs automatically
+ForestryAI.woodTriggers = {}
+ForestryAI.lastPlaceTime = -1000000
+ForestryAI.woodTimer = 0
+
+function ForestryAI.onWoodTriggerCallback(trigger)
+    if g_server ~= nil and trigger ~= nil then
+        ForestryAI.woodTriggers[trigger] = true
+    end
+end
+
+if WoodUnloadTrigger ~= nil and WoodUnloadTrigger.woodTriggerCallback ~= nil then
+    WoodUnloadTrigger.woodTriggerCallback = Utils.appendedFunction(WoodUnloadTrigger.woodTriggerCallback, ForestryAI.onWoodTriggerCallback)
+end
+
+-- stumps are searched again at the base of every felled tree, the cut result list alone is not reliable
+ForestryAI.stumpSweeps = {}
+
+function ForestryAI.sweepStumpsAt(x, y, z)
+    ForestryAI.areaHits = {}
+    overlapSphere(x, y + 0.3, z, 1.3, "onAreaOverlap", ForestryAI, CollisionFlag.TREE, true, true, true, true)
+    local hits = ForestryAI.areaHits
+    ForestryAI.areaHits = nil
+    for shape, _ in pairs(hits or {}) do
+        if entityExists(shape) and getRigidBodyType(shape) == RigidBodyType.STATIC then
+            local sizeA, sizeB, sizeC = getSplitShapeStats(shape)
+            if sizeA ~= nil and math.max(sizeA, sizeB, sizeC) < 2.5 then
+                ForestryAI.removeStump(shape)
+            end
+        end
+    end
+end
+
+function ForestryAI.updateStumpSweeps()
+    local now = g_time or 0
+    local i = 1
+    while i <= #ForestryAI.stumpSweeps do
+        local sweep = ForestryAI.stumpSweeps[i]
+        if now >= sweep.time then
+            ForestryAI.sweepStumpsAt(sweep.x, sweep.y, sweep.z)
+            sweep.pass = sweep.pass + 1
+            if sweep.pass >= 3 then
+                table.remove(ForestryAI.stumpSweeps, i)
+            else
+                sweep.time = now + 1500
+                i = i + 1
+            end
+        else
+            i = i + 1
+        end
+    end
+end
+
+function ForestryAI.updateWoodTriggers(dt)
+    ForestryAI.woodTimer = ForestryAI.woodTimer + dt
+    if ForestryAI.woodTimer < 1500 then
+        return
+    end
+    ForestryAI.woodTimer = 0
+    -- only while the crew works or just placed a log, so logs of the player are never touched
+    if not ForestryAI.running and (g_time or 0) - ForestryAI.lastPlaceTime > 60000 then
+        return
+    end
+    for trigger, _ in pairs(ForestryAI.woodTriggers) do
+        if trigger.triggerNode == nil or trigger.triggerNode == 0 then
+            ForestryAI.woodTriggers[trigger] = nil
+        elseif trigger.woodInTrigger ~= nil and next(trigger.woodInTrigger) ~= nil and not trigger.autoUnload then
+            trigger:processWood(ForestryAI.getFarmId())
+        end
+    end
+end
+
 ForestryAI.piles = {}
-ForestryAI.MAX_PILES = 4
+ForestryAI.MAX_PILES = 8
 ForestryAI.logLength = 5
 ForestryAI.running = false
 ForestryAI.paused = false
@@ -44,10 +125,10 @@ ForestryAI.status = "Idle"
 ForestryAI.fellSign = 1
 
 ForestryAI.CREW_COUNT = 8
-ForestryAI.RADII = {15, 30, 50, 80}
+ForestryAI.RADII = {15, 30, 50, 80, 2000}
 ForestryAI.DIAMETERS = {0, 0.2, 0.3, 0.4, 0.5}
 ForestryAI.CREW_SIZES = {1, 2, 3, 4, 6, 8}
-ForestryAI.SPEEDS = {1, 1.5, 2, 3}
+ForestryAI.SPEEDS = {1, 1.5, 2, 3, 10, 20, 50}
 ForestryAI.settings = {radius = 30, minDiameter = 0, species = "", crew = 4, speed = 1, fee = 0}
 ForestryAI.report = ""
 ForestryAI.reportUntil = 0
@@ -77,17 +158,35 @@ end
 -- the worker that is processed right now (all crew functions use this one)
 ForestryAI.crew = ForestryAI.crews[1]
 
-function ForestryAI.choosePile(length)
-    local best = nil
+-- piles of the best matching length; with several of them every worker gets its own pile
+function ForestryAI.choosePile(length, worker)
     local bestDiff = math.huge
     for _, pile in ipairs(ForestryAI.piles) do
         local diff = math.abs(pile.length - (length or ForestryAI.logLength))
-        if diff < bestDiff - 0.001 then
+        if diff < bestDiff then
             bestDiff = diff
-            best = pile
         end
     end
-    return best
+    local matching = {}
+    for _, pile in ipairs(ForestryAI.piles) do
+        local diff = math.abs(pile.length - (length or ForestryAI.logLength))
+        if diff <= bestDiff + 0.001 then
+            table.insert(matching, pile)
+        end
+    end
+    if #matching == 0 then
+        return nil
+    end
+    local index = 1
+    if worker ~= nil then
+        for i, other in ipairs(ForestryAI.crews) do
+            if other == worker then
+                index = i
+                break
+            end
+        end
+    end
+    return matching[((index - 1) % #matching) + 1]
 end
 
 function ForestryAI.nearestPile(x, z)
@@ -346,7 +445,7 @@ end
 function ForestryAI.setStatus(text)
     if ForestryAI.status ~= text then
         ForestryAI.status = text
-        Logging.info("[ForestryAI] %s", text)
+        ForestryAI.debugLog("[ForestryAI] %s", text)
         ForestryAI.broadcast()
     end
 end
@@ -577,8 +676,18 @@ function ForestryAI.markArea(x, z)
     local added = 0
     local skipped = 0
     local foreign = 0
+    local ordered = {}
     for shape, _ in pairs(ForestryAI.areaHits) do
-        if entityExists(shape) and ForestryAI.findMarkIndexByShape(shape) == nil then
+        if entityExists(shape) then
+            local bx, by, bz = getWorldTranslation(shape)
+            local dx, dz = bx - x, bz - z
+            table.insert(ordered, {shape = shape, d = dx * dx + dz * dz})
+        end
+    end
+    table.sort(ordered, function(a, b) return a.d < b.d end)
+    for _, entry in ipairs(ordered) do
+        local shape = entry.shape
+        if ForestryAI.findMarkIndexByShape(shape) == nil then
             local bx, by, bz = getWorldTranslation(shape)
             local dx, dz = bx - x, bz - z
             if dx * dx + dz * dz <= radius * radius then
@@ -598,6 +707,51 @@ function ForestryAI.markArea(x, z)
     ForestryAI.setStatus(string.format("Area marked: %d trees added, %d not on your land (%d marked)", added, foreign, #ForestryAI.marks))
 end
 
+-- marks every tree on the farmland the player stands on
+function ForestryAI.markFarmland(x, z)
+    if g_farmlandManager == nil then
+        return
+    end
+    local farmlandId = g_farmlandManager:getFarmlandIdAtWorldPosition(x, z)
+    if farmlandId == nil or farmlandId == 0 then
+        ForestryAI.setStatus("You are not standing on a farmland")
+        return
+    end
+    if g_farmlandManager:getFarmlandOwner(farmlandId) ~= ForestryAI.getFarmId() then
+        ForestryAI.setStatus(string.format("Farmland %d is not yours", farmlandId))
+        return
+    end
+    local py = getTerrainHeightAtWorldPos(g_terrainNode, x, 0, z)
+    ForestryAI.areaHits = {}
+    overlapSphere(x, py + 20, z, 1000, "onAreaOverlap", ForestryAI, CollisionFlag.TREE, true, true, true, true)
+    local ordered = {}
+    for shape, _ in pairs(ForestryAI.areaHits) do
+        if entityExists(shape) then
+            local bx, by, bz = getWorldTranslation(shape)
+            local dx, dz = bx - x, bz - z
+            table.insert(ordered, {shape = shape, d = dx * dx + dz * dz})
+        end
+    end
+    table.sort(ordered, function(a, b) return a.d < b.d end)
+    local added = 0
+    local skipped = 0
+    for _, entry in ipairs(ordered) do
+        local shape = entry.shape
+        local bx, by, bz = getWorldTranslation(shape)
+        if g_farmlandManager:getFarmlandIdAtWorldPosition(bx, bz) == farmlandId and ForestryAI.findMarkIndexByShape(shape) == nil then
+            if #ForestryAI.marks >= ForestryAI.MAX_MARKS then
+                skipped = skipped + 1
+            elseif ForestryAI.passesFilters(shape) then
+                table.insert(ForestryAI.marks, {shape = shape, x = bx, y = by, z = bz})
+                added = added + 1
+            end
+        end
+    end
+    ForestryAI.areaHits = nil
+    ForestryAI.paused = false
+    ForestryAI.setStatus(string.format("Farmland %d marked: %d trees added (%d marked, %d over the limit)", farmlandId, added, #ForestryAI.marks, skipped))
+end
+
 function ForestryAI.unmarkArea(x, z)
     local radius = ForestryAI.settings.radius
     local kept = {}
@@ -614,23 +768,30 @@ function ForestryAI.unmarkArea(x, z)
     ForestryAI.setStatus(string.format("Area unmarked: %d trees removed (%d marked)", removed, #ForestryAI.marks))
 end
 
-function ForestryAI.cycleValue(list, current)
-    local nextIndex = 1
+function ForestryAI.cycleValue(list, current, dir)
+    local index = 1
     for i, entry in ipairs(list) do
         if math.abs(entry - current) < 0.001 then
-            nextIndex = i % #list + 1
+            index = i
         end
+    end
+    local nextIndex = index + ((dir or 1) < 0 and -1 or 1)
+    if nextIndex > #list then
+        nextIndex = 1
+    elseif nextIndex < 1 then
+        nextIndex = #list
     end
     return list[nextIndex]
 end
 
 function ForestryAI.changeSetting(id, amount)
     local settings = ForestryAI.settings
+    local dir = (id ~= 6 and amount ~= nil and amount < 0) and -1 or 1
     if id == 1 then
-        settings.radius = ForestryAI.cycleValue(ForestryAI.RADII, settings.radius)
+        settings.radius = ForestryAI.cycleValue(ForestryAI.RADII, settings.radius, dir)
         ForestryAI.setStatus(string.format("Area radius %.0f m", settings.radius))
     elseif id == 2 then
-        settings.minDiameter = ForestryAI.cycleValue(ForestryAI.DIAMETERS, settings.minDiameter)
+        settings.minDiameter = ForestryAI.cycleValue(ForestryAI.DIAMETERS, settings.minDiameter, dir)
         if settings.minDiameter > 0 then
             ForestryAI.setStatus(string.format("Marking only trunks thicker than %.0f cm", settings.minDiameter * 100))
         else
@@ -638,16 +799,21 @@ function ForestryAI.changeSetting(id, amount)
         end
     elseif id == 3 then
         local list = ForestryAI.getSpeciesList()
-        local nextIndex = 0
+        local current = 0
         if settings.species ~= "" then
             for i, name in ipairs(list) do
                 if name == settings.species then
-                    nextIndex = i
+                    current = i
                 end
             end
         end
-        nextIndex = nextIndex + 1
+        local nextIndex = current + dir
         if nextIndex > #list then
+            nextIndex = 0
+        elseif nextIndex < 0 then
+            nextIndex = #list
+        end
+        if nextIndex == 0 or #list == 0 then
             settings.species = ""
             ForestryAI.setStatus("Species filter off (all species)")
         else
@@ -655,10 +821,10 @@ function ForestryAI.changeSetting(id, amount)
             ForestryAI.setStatus("Marking only species: " .. settings.species)
         end
     elseif id == 4 then
-        settings.crew = ForestryAI.cycleValue(ForestryAI.CREW_SIZES, settings.crew)
+        settings.crew = ForestryAI.cycleValue(ForestryAI.CREW_SIZES, settings.crew, dir)
         ForestryAI.setStatus(string.format("Crew size %d workers", settings.crew))
     elseif id == 5 then
-        settings.speed = ForestryAI.cycleValue(ForestryAI.SPEEDS, settings.speed)
+        settings.speed = ForestryAI.cycleValue(ForestryAI.SPEEDS, settings.speed, dir)
         ForestryAI.setStatus(string.format("Animation speed x%.1f", settings.speed))
     elseif id == 6 then
         settings.fee = math.max(0, math.min(100000, amount or 0))
@@ -715,7 +881,12 @@ function ForestryAI.removeStump(shape)
     if g_densityMapHeightManager ~= nil then
         g_densityMapHeightManager:setCollisionMapAreaDirty(bx - 3, bz - 3, bx + 3, bz + 3, true)
     end
-    delete(shape)
+    -- split shapes must be removed with deleteSplitShape, a plain delete leaves the stump behind
+    if deleteSplitShape ~= nil then
+        deleteSplitShape(shape)
+    else
+        delete(shape)
+    end
 end
 
 ForestryAI.stumpMarks = {}
@@ -847,6 +1018,8 @@ function ForestryAI.execute(cmd, shape, x, z, dx, dz, value, y1, y2)
         ForestryAI.removeMarkedStumps()
     elseif cmd == ForestryAI.CMD_STUMPAREA then
         ForestryAI.markStumpsArea(x, z)
+    elseif cmd == ForestryAI.CMD_MARKFARMLAND then
+        ForestryAI.markFarmland(x, z)
     elseif cmd == ForestryAI.CMD_MARKAREA then
         ForestryAI.markArea(x, z)
     elseif cmd == ForestryAI.CMD_UNMARKAREA then
@@ -981,10 +1154,24 @@ function ForestryAI.fellTree(mark)
     ChainsawUtil.cutSplitShape(shape, ox, oy, oz, 0, -1, 0, yx, 0, yz, size, size, farmId)
 
     local trunk = nil
+    local stumps = {}
     if ChainsawUtil.curSplitShapes ~= nil then
         for _, part in ipairs(ChainsawUtil.curSplitShapes) do
-            if entityExists(part.shape) and getRigidBodyType(part.shape) == RigidBodyType.DYNAMIC then
-                trunk = part.shape
+            if entityExists(part.shape) then
+                if getRigidBodyType(part.shape) == RigidBodyType.DYNAMIC then
+                    trunk = part.shape
+                elseif getRigidBodyType(part.shape) == RigidBodyType.STATIC or part.isBelow == true then
+                    table.insert(stumps, part.shape)
+                end
+            end
+        end
+    end
+    table.insert(ForestryAI.stumpSweeps, {x = bx, y = by, z = bz, time = (g_time or 0) + 300, pass = 0})
+    -- remove the stump left behind by the felling cut automatically
+    if trunk ~= nil then
+        for _, stump in ipairs(stumps) do
+            if entityExists(stump) then
+                ForestryAI.removeStump(stump)
             end
         end
     end
@@ -1116,7 +1303,7 @@ function ForestryAI.placeLog(shape)
         return
     end
     local crew = ForestryAI.crew
-    local pile = ForestryAI.choosePile(crew.logLen[shape])
+    local pile = ForestryAI.choosePile(crew.logLen[shape], crew)
     if pile == nil then
         return
     end
@@ -1160,6 +1347,7 @@ function ForestryAI.placeLog(shape)
     local cy = terrainY + bestHeight + diameter * 0.5 + 0.1
 
     pile.heights[bestColumn] = bestHeight + diameter * 0.9
+    ForestryAI.lastPlaceTime = g_time or 0
     local key = pile.length
     ForestryAI.stats.logs[key] = (ForestryAI.stats.logs[key] or 0) + 1
 
@@ -1238,7 +1426,7 @@ function ForestryAI.loadSounds()
         end
     end
     delete(xml)
-    Logging.info("[ForestryAI] %d chainsaw sounds loaded", #ForestryAI.samples)
+    ForestryAI.debugLog("[ForestryAI] %d chainsaw sounds loaded", #ForestryAI.samples)
 end
 
 function ForestryAI.playSaw(want, x, y, z)
@@ -1351,7 +1539,21 @@ function ForestryAI.updateCrews(dt)
     end
     for _, worker in ipairs(ForestryAI.crews) do
         ForestryAI.crew = worker
-        ForestryAI.updateCrew(dt * ForestryAI.settings.speed)
+        -- the speed multiplies the animation time in small steps; the physics wait after a felled tree stays in real time
+        local remaining = dt * ForestryAI.settings.speed
+        local guard = 0
+        while remaining > 0 and guard < 400 do
+            guard = guard + 1
+            local step
+            if worker.phase == "settle" then
+                step = dt
+                remaining = 0
+            else
+                step = math.min(remaining, 150)
+                remaining = remaining - step
+            end
+            ForestryAI.updateCrew(step)
+        end
     end
     ForestryAI.crew = ForestryAI.crews[1]
 end
@@ -1420,12 +1622,12 @@ function ForestryAI.updateCrew(dt)
             if not crew.delimbed then
                 crew.delimbed = true
                 local removed = ForestryAI.delimbTree(crew.current)
-                Logging.info("[ForestryAI] delimb pass 1, branches removed: %d", removed)
+                ForestryAI.debugLog("[ForestryAI] delimb pass 1, branches removed: %d", removed)
                 crew.timer = 700
             elseif crew.delimbed == true then
                 crew.delimbed = 2
                 local removed = ForestryAI.delimbTree(crew.current)
-                Logging.info("[ForestryAI] delimb pass 2, branches removed: %d", removed)
+                ForestryAI.debugLog("[ForestryAI] delimb pass 2, branches removed: %d", removed)
                 crew.timer = 700
             else
                 crew.delimbed = nil
@@ -1448,7 +1650,7 @@ function ForestryAI.updateCrew(dt)
             end
             if entityExists(shape) then
                 local x, y, z = getWorldTranslation(shape)
-                local pile = ForestryAI.choosePile(crew.logLen[shape])
+                local pile = ForestryAI.choosePile(crew.logLen[shape], crew)
                 local distance = 0
                 if pile ~= nil then
                     distance = ForestryAI.distance2D(x, z, pile.x, pile.z)
@@ -1518,6 +1720,21 @@ function ForestryAI.actionArea(unmark)
     ForestryAI.sendCommand(cmd, 0, px, pz, 0, 0, 0)
 end
 
+function ForestryAI.actionFarmland()
+    local px, pz = 0, 0
+    if g_localPlayer ~= nil and g_localPlayer.rootNode ~= nil then
+        local py
+        px, py, pz = getWorldTranslation(g_localPlayer.rootNode)
+    else
+        local x, y, z = ForestryAI.getCameraRay()
+        if x == nil then
+            return
+        end
+        px, pz = x, z
+    end
+    ForestryAI.sendCommand(ForestryAI.CMD_MARKFARMLAND, 0, px, pz, 0, 0, 0)
+end
+
 function ForestryAI.actionSetting(id, amount)
     ForestryAI.sendCommand(ForestryAI.CMD_SETTING, 0, 0, 0, 0, 0, id, amount or 0, 0)
 end
@@ -1561,11 +1778,16 @@ ForestryAI.ACTIONS = {
     {name = "FAI_CREW", callback = "onActionCrew"},
     {name = "FAI_SPEED", callback = "onActionSpeed"},
     {name = "FAI_STUMP", callback = "onActionStump"},
-    {name = "FAI_STUMPS", callback = "onActionStumps"}
+    {name = "FAI_STUMPS", callback = "onActionStumps"},
+    {name = "FAI_FARMLAND", callback = "onActionFarmland"}
 }
 
 function ForestryAI:onActionStump(actionName, inputValue)
     ForestryAI.actionStump()
+end
+
+function ForestryAI:onActionFarmland(actionName, inputValue)
+    ForestryAI.actionFarmland()
 end
 
 function ForestryAI:onActionStumps(actionName, inputValue)
@@ -1605,12 +1827,12 @@ function ForestryAI:onActionSpeed(actionName, inputValue)
 end
 
 function ForestryAI:onActionMark(actionName, inputValue)
-    Logging.info("[ForestryAI] key Mark")
+    ForestryAI.debugLog("[ForestryAI] key Mark")
     ForestryAI.actionMark()
 end
 
 function ForestryAI:onActionPile(actionName, inputValue)
-    Logging.info("[ForestryAI] key Pile")
+    ForestryAI.debugLog("[ForestryAI] key Pile")
     ForestryAI.actionPile()
 end
 
@@ -1619,12 +1841,12 @@ function ForestryAI:onActionUnpile(actionName, inputValue)
 end
 
 function ForestryAI:onActionToggle(actionName, inputValue)
-    Logging.info("[ForestryAI] key Toggle")
+    ForestryAI.debugLog("[ForestryAI] key Toggle")
     ForestryAI.actionToggle()
 end
 
 function ForestryAI:onActionLength(actionName, inputValue)
-    Logging.info("[ForestryAI] key Length")
+    ForestryAI.debugLog("[ForestryAI] key Length")
     ForestryAI.actionLength(0)
 end
 
@@ -1682,9 +1904,9 @@ function ForestryAI:consoleProbe()
                 depth = depth + 1
             end
             table.sort(keys)
-            Logging.info("[ForestryAI] probe %s: %s", className, table.concat(keys, ", "))
+            ForestryAI.debugLog("[ForestryAI] probe %s: %s", className, table.concat(keys, ", "))
         else
-            Logging.info("[ForestryAI] probe %s: %s", className, type(class))
+            ForestryAI.debugLog("[ForestryAI] probe %s: %s", className, type(class))
         end
     end
     return "Probe written to log"
@@ -1784,7 +2006,7 @@ end
 
 function ForestryAI:loadMap(name)
     ForestryAI.loadSounds()
-    Logging.info("[ForestryAI] loadMap, server=%s eventsReady=%s", tostring(g_server ~= nil), tostring(ForestryAI.eventsReady))
+    ForestryAI.debugLog("[ForestryAI] loadMap, server=%s eventsReady=%s", tostring(g_server ~= nil), tostring(ForestryAI.eventsReady))
     addConsoleCommand("faiLength", "Set the log length in meters", "consoleLength", ForestryAI, "meters")
     addConsoleCommand("faiMark", "Mark or unmark the tree you look at", "consoleMark", ForestryAI)
     addConsoleCommand("faiPile", "Set the pile spot where you stand", "consolePile", ForestryAI)
@@ -1829,6 +2051,8 @@ end
 
 function ForestryAI:update(dt)
     if g_server ~= nil then
+        ForestryAI.updateWoodTriggers(dt)
+        ForestryAI.updateStumpSweeps()
         ForestryAI.updateCrews(dt)
         ForestryAI.updateCrewSound()
     end
@@ -1851,17 +2075,21 @@ function ForestryAI:draw()
     if g_currentMission == nil then
         return
     end
-    for i, mark in ipairs(ForestryAI.marks) do
-        Utils.renderTextAtWorldPosition(mark.x, mark.y + 3, mark.z, "MARKED", 0.016, 0, 0.2, 1, 0.2, 1)
-    end
-    for _, mark in ipairs(ForestryAI.stumpMarks) do
-        if entityExists(mark.shape) then
-            Utils.renderTextAtWorldPosition(mark.x, mark.y + 1, mark.z, "STUMP", 0.016, 1, 0.5, 0.1, 1)
+    local showLabels = ForestryAIPanel == nil or ForestryAIPanel.ui == nil or ForestryAIPanel.ui.labels
+    local T = ForestryAIPanel ~= nil and ForestryAIPanel.T or function(key, fallback) return fallback end
+    if showLabels then
+        for i, mark in ipairs(ForestryAI.marks) do
+            Utils.renderTextAtWorldPosition(mark.x, mark.y + 3, mark.z, T("fai_world_marked", "MARKED"), 0.016, 0, 0.2, 1, 0.2, 1)
         end
-    end
-    for _, pile in ipairs(ForestryAI.piles) do
-        local py = getTerrainHeightAtWorldPos(g_terrainNode, pile.x, 0, pile.z)
-        Utils.renderTextAtWorldPosition(pile.x, py + 1.5, pile.z, string.format("LOG PILE %.0f m", pile.length), 0.02, 0, 1, 0.8, 0.2, 1)
+        for _, mark in ipairs(ForestryAI.stumpMarks) do
+            if entityExists(mark.shape) then
+                Utils.renderTextAtWorldPosition(mark.x, mark.y + 1, mark.z, T("fai_world_stump", "STUMP"), 0.016, 1, 0.5, 0.1, 1)
+            end
+        end
+        for _, pile in ipairs(ForestryAI.piles) do
+            local py = getTerrainHeightAtWorldPos(g_terrainNode, pile.x, 0, pile.z)
+            Utils.renderTextAtWorldPosition(pile.x, py + 1.5, pile.z, string.format("%s %.0f m", T("fai_world_pile", "LOG PILE"), pile.length), 0.02, 0, 1, 0.8, 0.2, 1)
+        end
     end
     for _, pile in ipairs(ForestryAI.piles) do
         local halfW = ForestryAI.PILE_COLUMNS * ForestryAI.PILE_SPACING * 0.5 + 0.3
@@ -1880,21 +2108,26 @@ function ForestryAI:draw()
             drawDebugLine(a[1], a[2], a[3], 1, 0.8, 0.2, b[1], b[2], b[3], 1, 0.8, 0.2)
         end
     end
-    if ForestryAI.running or #ForestryAI.marks > 0 or #ForestryAI.piles > 0 then
-        local settings = ForestryAI.settings
-        ForestryAI.drawText(0.012, 0.595, 0.015, string.format("Radius %.0f m | min thickness %s | species %s | crew %d | speed x%.1f | fee %.0f",
-            settings.radius, settings.minDiameter > 0 and string.format("%.0f cm", settings.minDiameter * 100) or "off",
-            settings.species ~= "" and settings.species or "all", settings.crew, settings.speed, settings.fee), 0.6, 0.9, 1, true)
-    end
-    if ForestryAI.report ~= "" and (g_time or 0) < ForestryAI.reportUntil then
-        ForestryAI.drawText(0.012, 0.565, 0.019, ForestryAI.report, 1, 0.9, 0.2, true)
-    end
-    if ForestryAI.running or #ForestryAI.marks > 0 or #ForestryAI.piles > 0 then
-        local pileTexts = {}
-        for _, pile in ipairs(ForestryAI.piles) do
-            table.insert(pileTexts, string.format("%.0f", pile.length))
+    if ForestryAIPanel == nil then
+        if ForestryAI.running or #ForestryAI.marks > 0 or #ForestryAI.piles > 0 then
+            local settings = ForestryAI.settings
+            ForestryAI.drawText(0.012, 0.595, 0.015, string.format("Radius %.0f m | min thickness %s | species %s | crew %d | speed x%.1f | fee %.0f",
+                settings.radius, settings.minDiameter > 0 and string.format("%.0f cm", settings.minDiameter * 100) or "off",
+                settings.species ~= "" and settings.species or "all", settings.crew, settings.speed, settings.fee), 0.6, 0.9, 1, true)
         end
-        ForestryAI.drawText(0.012, 0.625, 0.017, string.format("Forestry AI: %s | marked %d | selected %.0f m | piles: %s", ForestryAI.status, #ForestryAI.marks, ForestryAI.logLength, #pileTexts > 0 and table.concat(pileTexts, ", ") or "none"), 0.4, 1, 0.4, true)
+        if ForestryAI.report ~= "" and (g_time or 0) < ForestryAI.reportUntil then
+            ForestryAI.drawText(0.012, 0.565, 0.019, ForestryAI.report, 1, 0.9, 0.2, true)
+        end
+        if ForestryAI.running or #ForestryAI.marks > 0 or #ForestryAI.piles > 0 then
+            local pileTexts = {}
+            for _, pile in ipairs(ForestryAI.piles) do
+                table.insert(pileTexts, string.format("%.0f", pile.length))
+            end
+            local pilesStr = #pileTexts > 0 and table.concat(pileTexts, ", ") or "none"
+            local line = string.format("Forestry AI: %s | marked %d | selected %.0f m | piles: %s",
+                ForestryAI.status, #ForestryAI.marks, ForestryAI.logLength, pilesStr)
+            ForestryAI.drawText(0.012, 0.625, 0.017, line, 0.4, 1, 0.4, true)
+        end
     end
 end
 

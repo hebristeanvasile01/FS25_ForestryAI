@@ -16,5 +16,58 @@
         <text name="input_FAI_SPEED" text="Forestry AI: animation speed" />
         <text name="input_FAI_STUMP" text="Forestry AI: remove marked stumps" />
         <text name="input_FAI_STUMPS" text="Forestry AI: mark all stumps in radius" />
+        <text name="input_FAI_FARMLAND" text="Forestry AI: mark all trees on this farmland" />
+        <text name="input_FAI_PANEL" text="Forestry AI: show / hide panel" />
+        <text name="fai_title" text="FORESTRY AI" />
+        <text name="fai_tab_control" text="Control" />
+        <text name="fai_tab_settings" text="Settings" />
+        <text name="fai_start" text="START CREW" />
+        <text name="fai_stop" text="STOP CREW" />
+        <text name="fai_mark" text="Mark tree (aimed)" />
+        <text name="fai_pile" text="Set pile (aimed)" />
+        <text name="fai_unpile" text="Remove pile" />
+        <text name="fai_flip" text="Flip felling side" />
+        <text name="fai_area" text="Mark area" />
+        <text name="fai_unarea" text="Unmark area" />
+        <text name="fai_farmland" text="Mark farmland" />
+        <text name="fai_clear" text="Unmark all trees" />
+        <text name="fai_stumps" text="Mark stumps" />
+        <text name="fai_stumpsDel" text="Remove stumps" />
+        <text name="fai_marked" text="MARKED" />
+        <text name="fai_piles" text="PILES" />
+        <text name="fai_log" text="LOG" />
+        <text name="fai_crew" text="CREW" />
+        <text name="fai_working" text="WORKING" />
+        <text name="fai_idle" text="IDLE" />
+        <text name="fai_stopped" text="STOPPED" />
+        <text name="fai_group_crew" text="Crew settings" />
+        <text name="fai_group_ui" text="Interface" />
+        <text name="fai_set_length" text="Log length" />
+        <text name="fai_set_radius" text="Area radius" />
+        <text name="fai_set_thickness" text="Min trunk thickness" />
+        <text name="fai_set_species" text="Species" />
+        <text name="fai_set_crew" text="Crew size" />
+        <text name="fai_set_speed" text="Animation speed" />
+        <text name="fai_set_fee" text="Fee per felled tree" />
+        <text name="fai_set_hud" text="HUD display" />
+        <text name="fai_set_pos" text="HUD position" />
+        <text name="fai_set_scale" text="Interface size" />
+        <text name="fai_set_opacity" text="Window opacity" />
+        <text name="fai_set_labels" text="Labels in the world" />
+        <text name="fai_on" text="On" />
+        <text name="fai_off" text="Off" />
+        <text name="fai_all" text="All" />
+        <text name="fai_auto" text="Auto (when active)" />
+        <text name="fai_always" text="Always" />
+        <text name="fai_whole_map" text="Whole map" />
+        <text name="fai_pos1" text="Top left" />
+        <text name="fai_pos2" text="Top right" />
+        <text name="fai_pos3" text="Bottom left" />
+        <text name="fai_unstump" text="Remove stumps" />
+        <text name="fai_pos4" text="Bottom right" />
+        <text name="fai_hint" text="Aim at a tree or a spot first, then click the button." />
+        <text name="fai_world_marked" text="MARKED" />
+        <text name="fai_world_stump" text="STUMP" />
+        <text name="fai_world_pile" text="LOG PILE" />
     </texts>
 </l10n>

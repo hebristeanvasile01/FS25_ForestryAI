@@ -16,5 +16,57 @@
         <text name="input_FAI_SPEED" text="Forestry AI: viteza animatiei" />
         <text name="input_FAI_STUMP" text="Forestry AI: sterge cioatele marcate" />
         <text name="input_FAI_STUMPS" text="Forestry AI: marcheaza toate cioatele din raza" />
+        <text name="input_FAI_FARMLAND" text="Forestry AI: marcheaza toti copacii de pe acest teren" />
+        <text name="input_FAI_PANEL" text="Forestry AI: arata / ascunde panoul" />
+        <text name="fai_title" text="FORESTRY AI" />
+        <text name="fai_tab_control" text="Control" />
+        <text name="fai_tab_settings" text="Setari" />
+        <text name="fai_start" text="PORNESTE ECHIPA" />
+        <text name="fai_stop" text="OPRESTE ECHIPA" />
+        <text name="fai_mark" text="Marcheaza copac (tintit)" />
+        <text name="fai_pile" text="Pune gramada (tintit)" />
+        <text name="fai_unpile" text="Sterge gramada" />
+        <text name="fai_flip" text="Schimba directia taierii" />
+        <text name="fai_area" text="Marcheaza zona" />
+        <text name="fai_unarea" text="Demarcheaza zona" />
+        <text name="fai_farmland" text="Marcheaza terenul" />
+        <text name="fai_clear" text="Demarcheaza toti copacii" />
+        <text name="fai_stumps" text="Marcheaza cioate" />
+        <text name="fai_unstump" text="Sterge cioate" />
+        <text name="fai_marked" text="MARCATI" />
+        <text name="fai_piles" text="GRAMEZI" />
+        <text name="fai_log" text="BUSTEAN" />
+        <text name="fai_crew" text="ECHIPA" />
+        <text name="fai_working" text="LUCREAZA" />
+        <text name="fai_idle" text="LIBER" />
+        <text name="fai_stopped" text="OPRIT" />
+        <text name="fai_group_crew" text="Setari echipa" />
+        <text name="fai_group_ui" text="Interfata" />
+        <text name="fai_set_length" text="Lungime busteni" />
+        <text name="fai_set_radius" text="Raza zonei" />
+        <text name="fai_set_thickness" text="Grosime minima trunchi" />
+        <text name="fai_set_species" text="Specie" />
+        <text name="fai_set_crew" text="Marime echipa" />
+        <text name="fai_set_speed" text="Viteza animatiei" />
+        <text name="fai_set_fee" text="Taxa per copac taiat" />
+        <text name="fai_set_hud" text="Afisare HUD" />
+        <text name="fai_set_pos" text="Pozitie HUD" />
+        <text name="fai_set_scale" text="Marime interfata" />
+        <text name="fai_set_opacity" text="Opacitate fereastra" />
+        <text name="fai_set_labels" text="Etichete in lume" />
+        <text name="fai_on" text="Pornit" />
+        <text name="fai_off" text="Oprit" />
+        <text name="fai_all" text="Toate" />
+        <text name="fai_auto" text="Auto (cand e activ)" />
+        <text name="fai_always" text="Mereu" />
+        <text name="fai_whole_map" text="Toata harta" />
+        <text name="fai_pos1" text="Stanga sus" />
+        <text name="fai_pos2" text="Dreapta sus" />
+        <text name="fai_pos3" text="Stanga jos" />
+        <text name="fai_pos4" text="Dreapta jos" />
+        <text name="fai_hint" text="Tinteste intai un copac sau un loc, apoi apasa butonul." />
+        <text name="fai_world_marked" text="MARCAT" />
+        <text name="fai_world_stump" text="CIOATA" />
+        <text name="fai_world_pile" text="GRAMADA" />
     </texts>
 </l10n>

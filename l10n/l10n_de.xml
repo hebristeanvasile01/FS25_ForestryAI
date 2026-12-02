@@ -16,5 +16,56 @@
         <text name="input_FAI_SPEED" text="Forestry AI: Animationsgeschwindigkeit" />
         <text name="input_FAI_STUMP" text="Forestry AI: markierte Baumstuempfe entfernen" />
         <text name="input_FAI_STUMPS" text="Forestry AI: alle Baumstuempfe im Radius markieren" />
+        <text name="input_FAI_FARMLAND" text="Forestry AI: alle Baeume auf diesem Grundstueck markieren" />
+        <text name="fai_title" text="FORST KI" />
+        <text name="fai_tab_control" text="Steuerung" />
+        <text name="fai_tab_settings" text="Einstellungen" />
+        <text name="fai_start" text="KOLONNE STARTEN" />
+        <text name="fai_stop" text="KOLONNE STOPPEN" />
+        <text name="fai_mark" text="Baum markieren (anvisiert)" />
+        <text name="fai_pile" text="Stapel setzen (anvisiert)" />
+        <text name="fai_unpile" text="Stapel entfernen" />
+        <text name="fai_flip" text="Fallrichtung wechseln" />
+        <text name="fai_area" text="Bereich markieren" />
+        <text name="fai_unarea" text="Bereich entmarkieren" />
+        <text name="fai_farmland" text="Feld markieren" />
+        <text name="fai_clear" text="Alle entmarkieren" />
+        <text name="fai_stumps" text="Stumpen markieren" />
+        <text name="fai_stumpsDel" text="Stumpen entfernen" />
+        <text name="fai_marked" text="MARKIERT" />
+        <text name="fai_piles" text="STAPEL" />
+        <text name="fai_log" text="STAMM" />
+        <text name="fai_crew" text="TEAM" />
+        <text name="fai_working" text="ARBEITET" />
+        <text name="fai_idle" text="BEREIT" />
+        <text name="fai_stopped" text="GESTOPPT" />
+        <text name="fai_group_crew" text="Kolonnen-Einstellungen" />
+        <text name="fai_group_ui" text="Oberflaeche" />
+        <text name="fai_set_length" text="Stammlaenge" />
+        <text name="fai_set_radius" text="Radius" />
+        <text name="fai_set_thickness" text="Mindestdicke" />
+        <text name="fai_set_species" text="Baumart" />
+        <text name="fai_set_crew" text="Anzahl Arbeiter" />
+        <text name="fai_set_speed" text="Animationsgeschwindigkeit" />
+        <text name="fai_set_fee" text="Gebuehr pro Baum" />
+        <text name="fai_set_hud" text="HUD-Anzeige" />
+        <text name="fai_set_pos" text="HUD-Position" />
+        <text name="fai_set_scale" text="Groesse der Oberflaeche" />
+        <text name="fai_set_opacity" text="Fenster-Deckkraft" />
+        <text name="fai_set_labels" text="Beschriftungen in der Welt" />
+        <text name="fai_on" text="An" />
+        <text name="fai_off" text="Aus" />
+        <text name="fai_all" text="Alle" />
+        <text name="fai_auto" text="Auto (wenn aktiv)" />
+        <text name="fai_always" text="Immer" />
+        <text name="fai_whole_map" text="Ganze Karte" />
+        <text name="fai_pos1" text="Oben links" />
+        <text name="fai_pos2" text="Oben rechts" />
+        <text name="fai_pos3" text="Unten links" />
+        <text name="fai_pos4" text="Unten rechts" />
+        <text name="fai_hint" text="Erst auf einen Baum oder Ort zielen, dann den Knopf druecken." />
+        <text name="fai_world_marked" text="MARKIERT" />
+        <text name="fai_world_stump" text="STUMPEN" />
+        <text name="fai_world_pile" text="STAPEL" />
     </texts>
 </l10n>

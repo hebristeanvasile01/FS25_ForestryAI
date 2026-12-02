@@ -16,5 +16,56 @@
         <text name="input_FAI_SPEED" text="Forestry AI: vitesse d animation" />
         <text name="input_FAI_STUMP" text="Forestry AI: retirer les souches marquees" />
         <text name="input_FAI_STUMPS" text="Forestry AI: marquer toutes les souches du rayon" />
+        <text name="input_FAI_FARMLAND" text="Forestry AI: marquer tous les arbres de cette parcelle" />
+        <text name="fai_title" text="IA FORESTIERE" />
+        <text name="fai_tab_control" text="Controle" />
+        <text name="fai_tab_settings" text="Reglages" />
+        <text name="fai_start" text="DEMARRER L'EQUIPE" />
+        <text name="fai_stop" text="ARRETER L'EQUIPE" />
+        <text name="fai_mark" text="Marquer l'arbre (vise)" />
+        <text name="fai_pile" text="Definir la pile (vise)" />
+        <text name="fai_unpile" text="Supprimer la pile" />
+        <text name="fai_flip" text="Inverser le sens d'abattage" />
+        <text name="fai_area" text="Marquer la zone" />
+        <text name="fai_unarea" text="Demarquer la zone" />
+        <text name="fai_farmland" text="Marquer la parcelle" />
+        <text name="fai_clear" text="Tout demarquer" />
+        <text name="fai_stumps" text="Marquer les souches" />
+        <text name="fai_stumpsDel" text="Supprimer les souches" />
+        <text name="fai_marked" text="MARQUE" />
+        <text name="fai_piles" text="PILES" />
+        <text name="fai_log" text="GRUME" />
+        <text name="fai_crew" text="EQUIPE" />
+        <text name="fai_working" text="AU TRAVAIL" />
+        <text name="fai_idle" text="INACTIF" />
+        <text name="fai_stopped" text="ARRETE" />
+        <text name="fai_group_crew" text="Reglages de l'equipe" />
+        <text name="fai_group_ui" text="Interface" />
+        <text name="fai_set_length" text="Longueur des grumes" />
+        <text name="fai_set_radius" text="Rayon" />
+        <text name="fai_set_thickness" text="Epaisseur minimale" />
+        <text name="fai_set_species" text="Espece" />
+        <text name="fai_set_crew" text="Nombre d'ouvriers" />
+        <text name="fai_set_speed" text="Vitesse d'animation" />
+        <text name="fai_set_fee" text="Frais par arbre abattu" />
+        <text name="fai_set_hud" text="Affichage du HUD" />
+        <text name="fai_set_pos" text="Position du HUD" />
+        <text name="fai_set_scale" text="Taille de l'interface" />
+        <text name="fai_set_opacity" text="Opacite de la fenetre" />
+        <text name="fai_set_labels" text="Etiquettes dans le monde" />
+        <text name="fai_on" text="Oui" />
+        <text name="fai_off" text="Non" />
+        <text name="fai_all" text="Toutes" />
+        <text name="fai_auto" text="Auto (si actif)" />
+        <text name="fai_always" text="Toujours" />
+        <text name="fai_whole_map" text="Toute la carte" />
+        <text name="fai_pos1" text="Haut gauche" />
+        <text name="fai_pos2" text="Haut droite" />
+        <text name="fai_pos3" text="Bas gauche" />
+        <text name="fai_pos4" text="Bas droite" />
+        <text name="fai_hint" text="Visez d'abord un arbre ou un endroit, puis cliquez sur le bouton." />
+        <text name="fai_world_marked" text="MARQUE" />
+        <text name="fai_world_stump" text="SOUCHE" />
+        <text name="fai_world_pile" text="PILE" />
     </texts>
 </l10n>
